@@ -1,98 +1,138 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  Pressable,
+  Alert,
+  Linking,
+  StyleSheet,
+  Platform,
+} from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function TelaInicial() {
+  const [numero, setNumero] = useState("");
+  const [mensagem] = useState(
+    "preciso de ajuda me ajude vc e meu contato de emergencia"
+  );
 
-export default function HomeScreen() {
+  const codigoPais = "55";
+
+  function limparNumero(texto: string) {
+    return texto.replace(/\D/g, "");
+  }
+
+  function montarNumeroCompleto(numeroDigitado: string) {
+    const numeroLimpo = limparNumero(numeroDigitado);
+
+    if (numeroLimpo.startsWith(codigoPais)) {
+      return numeroLimpo;
+    }
+
+    return codigoPais + numeroLimpo;
+  }
+
+  async function mandarWhatsApp() {
+  if (!numero.trim()) {
+    Alert.alert("Erro", "Digite um número de telefone.");
+    return;
+  }
+
+  if (!/^\d+$/.test(numero.trim())) {
+    Alert.alert("Erro", "Insira só o número de telefone.");
+    return;
+  }
+
+  const numeroCompleto = montarNumeroCompleto(numero);
+
+  if (numeroCompleto.length <= codigoPais.length) {
+    Alert.alert("Erro", "Coloque um número válido.");
+    return;
+  }
+
+  const textoCodificado = encodeURIComponent(mensagem);
+
+  const url =
+    Platform.OS === "web"
+      ? `https://wa.me/${numeroCompleto}?text=${textoCodificado}`
+      : `whatsapp://send?phone=${numeroCompleto}&text=${textoCodificado}`;
+
+  try {
+    await Linking.openURL(url);
+  } catch (erro) {
+    Alert.alert("Erro", "Não foi possível abrir o WhatsApp.");
+  }
+}
+
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={estilos.container}>
+      <Text style={estilos.titulo}>Alerta +</Text>
+      <Text style={estilos.subtitulo}>
+        Digite o número de telefone para enviar a mensagem.
+      </Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <TextInput
+        style={estilos.entrada}
+        placeholder="Digite o número de telefone"
+        placeholderTextColor="#8a8a8a"
+        value={numero}
+        onChangeText={setNumero}
+        keyboardType="phone-pad"
+      />
+
+      <Pressable style={estilos.botao} onPress={mandarWhatsApp}>
+        <Text style={estilos.textoBotao}>SOS</Text>
+      </Pressable>
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+const estilos = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: "center",
+    padding: 24,
+    backgroundColor: "#0f0f10",
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  titulo: {
+    fontSize: 32,
+    fontWeight: "bold",
+    color: "#ffffff",
+    textAlign: "center",
+    marginBottom: 10,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  subtitulo: {
+    fontSize: 16,
+    color: "#b8b8b8",
+    textAlign: "center",
+    marginBottom: 24,
+  },
+  entrada: {
+    backgroundColor: "#1b1b1d",
+    borderWidth: 1,
+    borderColor: "#2f2f35",
+    color: "#ffffff",
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    marginBottom: 18,
+    fontSize: 16,
+  },
+  botao: {
+    backgroundColor: "#d62828",
+    paddingVertical: 16,
+    borderRadius: 14,
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  textoBotao: {
+    color: "#ffffff",
+    fontSize: 20,
+    fontWeight: "bold",
+    letterSpacing: 1,
   },
 });
